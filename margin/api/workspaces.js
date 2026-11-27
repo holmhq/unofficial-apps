@@ -3,7 +3,7 @@
 // admin, writer) and the names it writes under there. Only a workspace's owners and admins
 // see which names belong to which member; readers never do.
 import { one, rows, mutate, touch } from './lib/store.js';
-import { reject, text, longText, slugify } from './lib/util.js';
+import { reject, text, longText, slugify, livePicture } from './lib/util.js';
 import { HANDLE, handle, claimHandle, blogByHandle, blogDTO, avatarURL, swatch } from './blogs.js';
 import { personByMember } from './people.js';
 import { marginSettings } from './settings.js';
@@ -52,14 +52,14 @@ const isPicture = (v) => typeof v === 'string' && (v.startsWith('/') || v.starts
 export function bylineOf(ws) {
   const v = ws.avatar;
   if (!v) return { avatar: '', avatar_source: 'logo' };
-  return isPicture(v) ? { avatar: v, avatar_source: 'profile' } : { avatar: `/media/${v}`, avatar_source: 'photo' };
+  return isPicture(v) ? { avatar: livePicture(v), avatar_source: 'profile' } : { avatar: `/media/${v}`, avatar_source: 'photo' };
 }
 
 // What the workspace's voice (its `blogs` row) shows: the byline photo, else the logo.
 function voicePicture(ws) {
   const v = ws.avatar;
   if (!v) return { avatar: ws.logo || null, picture: '' };
-  return isPicture(v) ? { avatar: null, picture: v } : { avatar: v, picture: '' };
+  return isPicture(v) ? { avatar: null, picture: livePicture(v) } : { avatar: v, picture: '' };
 }
 
 // "me" is the caller's own Holm picture: a same-origin /_holm/members/<id>/avatar address
@@ -70,7 +70,7 @@ function bylinePhoto(ctx, value) {
   if (v === 'me') {
     const picture = String((ctx.member && ctx.member.picture) || '');
     const own = /^(?:https?:\/\/[^/]+)?(\/_holm\/members\/[A-Za-z0-9_-]+\/avatar[^\s"'<>]{0,200})$/.exec(picture);
-    if (own) return own[1];
+    if (own) return livePicture(own[1]);
     if (/^https:\/\/[^\s"'<>]{4,500}$/.test(picture)) return picture;
     reject(400, 'invalid_input', 'Your Holm profile has no photo yet.');
   }
@@ -270,7 +270,7 @@ export function teamList(env, ctx) {
     const names = (m.identities || []).map((h) => blogByHandle(env, h)).filter(Boolean).map((b) => ({ handle: b.handle, name: b.name, avatar: avatarURL(b) }));
     return {
       account: m.account, role: m.role, name: person ? person.name : (names[0] && names[0].name) || 'Member',
-      picture: person ? person.picture : (names[0] && names[0].avatar) || '', email: person ? person.email || '' : '',
+      picture: person ? livePicture(person.picture) : (names[0] && names[0].avatar) || '', email: person ? person.email || '' : '',
       names, you: !!(ctx.member && m.account === ctx.member.id), joined_at: new Date(m.joinedAt || 0).toISOString(),
     };
   }).sort((a, b) => ROLES.indexOf(a.role) - ROLES.indexOf(b.role) || a.name.localeCompare(b.name));

@@ -117,3 +117,13 @@ export function sameOrigin(request) {
   if (!origin) return true;
   try { return new URL(origin).host === new URL(request.url).host; } catch { return false; }
 }
+
+// A Holm profile photo's address carries ?v=<content hash> so browsers may keep it forever,
+// and that version stops loading once the photo changes (a new sign-in photo, an upload).
+// Any copy Margin keeps or shows uses the address without it, which is always the current
+// photo; a cached copy is checked with the server, not kept forever.
+export function livePicture(src) {
+  const value = String(src || '');
+  const m = /^((?:https?:\/\/[^/]+)?\/_holm\/members\/[A-Za-z0-9_-]+\/avatar)\?v=[^\s"'<>#]*$/.exec(value);
+  return m ? m[1] : value;
+}

@@ -3,7 +3,7 @@
 // Margin's admins are the node's app admins. What someone may do inside a workspace comes
 // from their membership there (workspaces.js), set on the context with useWorkspace().
 import { claim, one, byId, rows } from './lib/store.js';
-import { reject } from './lib/util.js';
+import { reject, livePicture } from './lib/util.js';
 
 const DAY = 86400000;
 
@@ -91,7 +91,7 @@ export function memberCard(env, ctx, memberId) {
   const key = 'm:' + memberId;
   if (ctx && ctx.cache.has(key)) return ctx.cache.get(key);
   const person = personByMember(env, memberId);
-  const card = person ? { name: person.name || 'Reader', picture: person.picture || '' } : { name: 'Reader', picture: '' };
+  const card = person ? { name: person.name || 'Reader', picture: livePicture(person.picture) } : { name: 'Reader', picture: '' };
   if (ctx) ctx.cache.set(key, card);
   return card;
 }

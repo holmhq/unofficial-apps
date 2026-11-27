@@ -5,7 +5,7 @@
 //   workspace — a workspace's own voice, written by its owners and admins
 // Who owns a person or persona (ownerId) is private: it never leaves this module's DTOs.
 import { claim, one, rows, mutate, touch } from './lib/store.js';
-import { reject, text, longText, escapeHTML } from './lib/util.js';
+import { reject, text, longText, escapeHTML, livePicture } from './lib/util.js';
 import { setHandle } from './people.js';
 import { marginSettings } from './settings.js';
 import { wsPath } from './lib/paths.js';
@@ -56,7 +56,7 @@ export function initials(name) {
 
 export function avatarURL(blog) {
   if (blog.avatar) return `/media/${blog.avatar}`;
-  if (blog.picture) return blog.picture;
+  if (blog.picture) return livePicture(blog.picture);
   return `/a/${blog.handle}.svg`;
 }
 
@@ -145,7 +145,7 @@ export function createPersonBlog(env, ctx, input, options = {}) {
   const name = text(input.name, 60, 'Name') || ctx.member.name || value;
   const doc = claimHandle(env, value, {
     kind: 'person', ownerId: ctx.member.id, name, bio: longText(input.bio, 280, 'Bio') || '',
-    avatar: null, picture: ctx.member.picture || '',
+    avatar: null, picture: livePicture(ctx.member.picture),
   });
   setHandle(env, ctx.member.id, value);
   ctx.person.handle = value;

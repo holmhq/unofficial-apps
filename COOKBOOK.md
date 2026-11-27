@@ -661,7 +661,11 @@ current guide too, since some of them will change.
 - **The data store reorders object keys.** Compare stored objects with a
   sorted-key stringify.
 - **A member's `picture` is a same-origin avatar.** A generated one is SVG;
-  a real photo is raster.
+  a real photo is raster. Its `?v=<hash>` names one version of the photo and
+  answers 404 once the photo changes (an upload, or a new photo at sign-in).
+  Show the live `picture` as it is, but drop `?v=` from any copy you store
+  (bylines, authors, leaderboards) or render later: the address without it
+  always serves the current photo. Margin before 0.14.1 broke on this.
 - **`image.resize` ignores EXIF orientation**, and regular expressions
   support only `\p{L}`-style categories and `Script=`.
 - **Shrink images in the browser** before upload, to a size that suits the
