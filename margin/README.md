@@ -52,7 +52,8 @@ are not public URLs.
 - **A byline photo apart from the logo.** When a workspace writes as itself,
   its name on cards, bylines, the author box and comments shows its byline
   photo: an uploaded image, or an owner's own Holm profile photo, which
-  follows their profile. The logo stays the site's mark in the bar and the
+  follows their profile (Margin keeps its address without `?v=`, so a new
+  photo never leaves a broken image). The logo stays the site's mark in the bar and the
   tab. With no byline photo the name shows the logo, as before, and a new
   logo never replaces a byline photo. Studio → Workspace → Byline Photo, or
   `workspace_update`'s `avatar` (a `/media` address, `"me"`, or `""` for the

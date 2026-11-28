@@ -50,7 +50,8 @@ script is in the folder.
   can date a post (a draft keeps the date until it is published), and every
   short date carries its year. A workspace writing as itself shows a
   byline photo apart from its logo (an upload or an owner's Holm profile
-  photo), and the logo when it has none. Posts are Markdown underneath, with
+  photo), and the logo when it has none. Keep and show a Holm profile
+  photo's address without its ?v=, so it follows the person's current photo. Posts are Markdown underneath, with
   callouts, embeds from a bare link, cards for other posts, and figures.
 - A post can have a photo or a drawn cover, chosen by the writer (none until
   then): an isometric technical line
@@ -117,8 +118,9 @@ dark. Report gaps honestly.
 ## The original requests
 
 Margin was built from these messages, passed on to a coding agent. A handle
-is replaced with `[handle]`, and example names of real people and companies
-with placeholders.
+is replaced with `[handle]`, example names of real people and companies
+with placeholders, and a private site address, member id or photo hash with
+`[blog]`, `[member]` or `[hash]`.
 
 **The first request**
 
@@ -322,3 +324,25 @@ tools as a base plus only the files that change, previewed before they go live, 
 five saves to go back to. Each workspace also keeps a cover recipe; `covers_prompt` hands it to
 a writer's assistant with the next background colour, and the assistant makes the picture
 itself. Studio shows the same things on a new Style page.
+
+**Margin 0.14.1 and 0.14.2: a profile photo that follows the person**
+
+The owner reported, from the browser's console on their blog:
+
+> [blog] has this error:
+>
+> Failed to load resource: the server responded with a status of 404 ()
+> avatar:1  GET https://[blog]/_holm/members/[member]/avatar?v=[hash] 404 (Not Found)
+>
+> How come such an error happen now!
+> - it was there before, what happened?
+
+and then:
+
+> i was hoping such issues will never happen to holm apps as nothing can change?
+
+Margin's own files had not changed. The byline photo was set to the owner's Holm profile photo,
+and Margin kept its address with `?v=`, which names one version of the photo. Signing in again
+brought a new photo, and Holm answers 404 for an old version, so every byline broke. Margin now
+drops `?v=` from every profile photo it keeps or shows, which mends the copies already saved;
+the address without it always serves the current photo. 0.14.2 records this here.
